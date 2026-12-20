@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cedo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles/variables.css" />
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="header">
+      <div class="header-left">
+        <div class="logo" title="Cedo">
+          <img src="../../icons/icon.svg" alt="Cedo" width="28" height="28" />
+        </div>
+        <div class="header-title">
+          <span class="brand">Cedo</span>
+          <span class="model-badge" id="modelBadge">—</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btnNewChat" title="New chat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button class="icon-btn" id="btnHistory" title="Chat history">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+        </button>
+        <button class="icon-btn" id="btnSettings" title="Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="control-bar">
+      <select id="personaSelect" class="select" title="Persona"></select>
+      <select id="providerSelect" class="select" title="Provider"></select>
+      <select id="modelSelect" class="select" title="Model"></select>
+    </div>
+
+    <main class="messages" id="messages">
+      <div class="welcome" id="welcome">
+        <div class="welcome-icon">
+          <img src="../../icons/icon.svg" alt="" width="72" height="72" />
+        </div>
+        <h1>Hello, I'm Cedo</h1>
+        <p>Your private multi-LLM browser agent.<br>Bring your own keys. Stay in control.</p>
+        <div class="welcome-suggestions">
+          <button class="suggestion" data-prompt="Summarize this page for me">Summarize this page</button>
+          <button class="suggestion" data-prompt="What are the key points on this page?">Key points</button>
+          <button class="suggestion" data-prompt="Help me research this topic deeply">Deep research</button>
+          <button class="suggestion" data-prompt="Extract all links and important data from this page">Extract data</button>
+        </div>
+      </div>
+    </main>
+
+    <div class="typing" id="typing" hidden>
+      <div class="typing-dots">
+        <span></span><span></span><span></span>
+      </div>
+      <span class="typing-label">Cedo is thinking…</span>
+    </div>
+
+    <footer class="input-area">
+      <div class="input-wrapper">
+        <textarea id="input" class="input" placeholder="Message Cedo… (Enter to send, Shift+Enter for new line)" rows="1" autocomplete="off"></textarea>
+        <div class="input-actions">
+          <button class="icon-btn small" id="btnPageContext" title="Include current page context" data-active="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
+          </button>
+          <button class="send-btn" id="btnSend" title="Send" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="input-hint">
+        <span id="contextHint">Page context on</span>
+        <span class="dot">·</span>
+        <span>Local & private</span>
+      </div>
+    </footer>
+
+    <aside class="drawer" id="historyDrawer" hidden>
+      <div class="drawer-header">
+        <h2>Chat History</h2>
+        <button class="icon-btn" id="btnCloseHistory">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="drawer-content" id="historyList"></div>
+    </aside>
+
+    <aside class="drawer" id="settingsDrawer" hidden>
+      <div class="drawer-header">
+        <h2>Settings</h2>
+        <button class="icon-btn" id="btnCloseSettings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="drawer-content settings-content">
+        <section class="settings-section">
+          <h3>API Keys</h3>
+          <p class="settings-desc">Keys are stored only in your browser. Never leave your device.</p>
+          <div id="apiKeysForm"></div>
+        </section>
+        <section class="settings-section">
+          <h3>Appearance</h3>
+          <label class="toggle-row">
+            <span>Theme</span>
+            <select id="themeSelect" class="select">
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+            </select>
+          </label>
+        </section>
+        <section class="settings-section">
+          <h3>Behavior</h3>
+          <label class="toggle-row">
+            <span>Stream responses</span>
+            <input type="checkbox" id="streamToggle" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Include page context by default</span>
+            <input type="checkbox" id="pageContextToggle" checked />
+          </label>
+        </section>
+        <div class="settings-footer">
+          <a href="https://github.com/SlabyLol/cedo" target="_blank" rel="noopener">GitHub</a>
+          <span>v0.1.0</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="overlay" id="overlay" hidden></div>
+  </div>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
