@@ -1,0 +1,117 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  release:
+    types: [published]
+
+jobs:
+  validate:
+    name: Validate Extension
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check required files
+        run: |
+          set -e
+          echo "Checking structure..."
+          test -f manifest.json
+          test -f src/sidepanel/sidepanel.html
+          test -f src/sidepanel/sidepanel.js
+          test -f src/sidepanel/sidepanel.css
+          test -f src/background/background.js
+          test -f src/lib/storage.js
+          test -f src/lib/providers.js
+          test -f src/content/content.js
+          test -f icons/icon.svg
+          echo "All required files present."
+
+      - name: Validate manifest.json
+        run: |
+          python3 -c "import json; m=json.load(open('manifest.json')); assert m['manifest_version']==3; assert 'name' in m; print('manifest ok:', m['name'], m['version'])"
+
+      - name: Check for secrets / keys
+        run: |
+          if grep -RInE 'sk-[a-zA-Z0-9]{20,}|xai-[a-zA-Z0-9]{20,}|AIza[0-9A-Za-z_-]{20,}' --include='*.js' --include='*.json' --include='*.html' --include='*.md' . 2>/dev/null; then
+            echo "Possible secret found in repo – remove it."
+            exit 1
+          fi
+          echo "No obvious secrets found."
+
+  package:
+    name: Package Extension
+    runs-on: ubuntu-latest
+    needs: validate
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq zip rsvg-convert 2>/dev/null || sudo apt-get install -y -qq zip librsvg2-bin
+
+      - name: Generate PNG icons from SVG
+        run: |
+          mkdir -p icons
+          for size in 16 32 48 96 128 256 512; do
+            if command -v rsvg-convert >/dev/null 2>&1; then
+              rsvg-convert -w $size -h $size icons/icon.svg -o icons/icon-$size.png
+            else
+              echo "rsvg-convert not available, skipping PNG gen for $size"
+            fi
+          done
+          ls -la icons/
+
+      - name: Build Firefox package
+        run: |
+          mkdir -p dist
+          zip -r dist/cedo-firefox.zip \
+            manifest.json \
+            LICENSE \
+            README.md \
+            icons \
+            src \
+            -x "*.git*" -x "*node_modules*" -x "dist/*" -x ".github/*"
+          echo "Firefox package:"
+          ls -lh dist/cedo-firefox.zip
+
+      - name: Build Edge package
+        run: |
+          cp dist/cedo-firefox.zip dist/cedo-edge.zip
+          ls -lh dist/
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: cedo-packages
+          path: dist/*.zip
+          retention-days: 14
+
+  release:
+    name: Attach packages to release
+    runs-on: ubuntu-latest
+    needs: package
+    if: github.event_name == 'release'
+    permissions:
+      contents: write
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: cedo-packages
+          path: dist
+
+      - name: Upload to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/cedo-firefox.zip
+            dist/cedo-edge.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
