@@ -1,0 +1,68 @@
+:root {
+  /* Brand */
+  --cedo-primary: #7c5cff;
+  --cedo-primary-hover: #6a4df0;
+  --cedo-primary-glow: rgba(124, 92, 255, 0.35);
+  --cedo-accent: #00e5ff;
+  --cedo-accent-soft: rgba(0, 229, 255, 0.15);
+
+  /* Surfaces */
+  --bg-base: #0b0c10;
+  --bg-elevated: #12141c;
+  --bg-panel: #161922;
+  --bg-hover: #1e2230;
+  --bg-input: #1a1d28;
+  --bg-message-user: linear-gradient(135deg, #7c5cff 0%, #5b3fd4 100%);
+  --bg-message-ai: #1c1f2b;
+
+  /* Text */
+  --text-primary: #f0f2f8;
+  --text-secondary: #a0a8c0;
+  --text-muted: #6b728a;
+  --text-inverse: #0b0c10;
+
+  /* Borders */
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-medium: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-glow: 0 0 24px var(--cedo-primary-glow);
+
+  /* Typography */
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Transitions */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --duration-slow: 400ms;
+}
+
+[data-theme="light"] {
+  --bg-base: #f5f6fa;
+  --bg-elevated: #ffffff;
+  --bg-panel: #ffffff;
+  --bg-hover: #eef0f6;
+  --bg-input: #f0f2f8;
+  --bg-message-ai: #eef0f8;
+  --text-primary: #12141c;
+  --text-secondary: #4a5168;
+  --text-muted: #7a8299;
+  --border-subtle: rgba(0, 0, 0, 0.06);
+  --border-medium: rgba(0, 0, 0, 0.1);
+  --border-strong: rgba(0, 0, 0, 0.16);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.12);
+}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cedo Settings</title>
+  <link rel="stylesheet" href="../styles/variables.css" />
+  <style>
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-base);
+      color: var(--text-primary);
+      margin: 0;
+      padding: 40px 24px;
+      max-width: 640px;
+      margin-inline: auto;
+    }
+    h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #c4b5fd, #7c5cff, #00e5ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    p { color: var(--text-secondary); margin-bottom: 32px; }
+    .card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    h2 { font-size: 16px; margin-bottom: 12px; }
+    a { color: var(--cedo-primary); }
+  </style>
+</head>
+<body>
+  <h1>Cedo</h1>
+  <p>Privacy-first multi-LLM browser agent. All settings are also available inside the side panel.</p>
+
+  <div class="card">
+    <h2>Quick Start</h2>
+    <ol style="padding-left: 20px; color: var(--text-secondary); line-height: 1.7;">
+      <li>Open the Cedo side panel (toolbar icon or sidebar).</li>
+      <li>Go to Settings (gear icon) and paste your API keys.</li>
+      <li>Choose a provider + model and start chatting.</li>
+      <li>Toggle page context to let Cedo see the current tab.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Supported Providers</h2>
+    <p style="margin:0; color: var(--text-secondary); font-size: 14px;">
+      OpenAI · Anthropic · xAI (Grok) · OpenRouter · DeepSeek · Google Gemini · Ollama (local) · Custom OpenAI-compatible endpoints
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Links</h2>
+    <p style="margin:0;">
+      <a href="https://github.com/SlabyLol/cedo" target="_blank">GitHub Repository</a>
+    </p>
+  </div>
+</body>
+</html>
