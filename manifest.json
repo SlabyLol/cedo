@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Cedo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Privacy-first multi-LLM browser agent. Beautiful chat, saved conversations, customizable personas, and browser control. Bring your own API keys.",
   "author": "DarkFox Co.",
   "homepage_url": "https://github.com/SlabyLol/cedo",
@@ -24,6 +24,7 @@
 
   "background": {
     "service_worker": "src/background/background.js",
+    "scripts": ["src/background/background.js"],
     "type": "module"
   },
 
@@ -31,8 +32,7 @@
     "storage",
     "tabs",
     "activeTab",
-    "scripting",
-    "sidePanel"
+    "scripting"
   ],
 
   "host_permissions": [
@@ -61,7 +61,10 @@
   "browser_specific_settings": {
     "gecko": {
       "id": "cedo@darkfox.co",
-      "strict_min_version": "109.0"
+      "strict_min_version": "121.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
     }
   },
 

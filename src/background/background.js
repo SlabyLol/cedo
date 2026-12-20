@@ -1,39 +1,37 @@
 /**
- * Cedo Background Service Worker
+ * Cedo Background Service Worker / Event Page
  */
 
-// Polyfill
 if (typeof browser === 'undefined' && typeof chrome !== 'undefined') {
   globalThis.browser = chrome;
 }
 
-// Open side panel / sidebar on action click
 browser.action.onClicked.addListener(async (tab) => {
-  try {
-    // Edge / Chromium
-    if (browser.sidePanel) {
+  // Edge / Chromium side panel
+  if (typeof browser.sidePanel !== 'undefined' && browser.sidePanel?.open) {
+    try {
       await browser.sidePanel.open({ windowId: tab.windowId });
+      return;
+    } catch (e) {
+      console.log('sidePanel.open failed', e);
     }
-  } catch (e) {
-    console.log('sidePanel open failed, trying sidebarAction', e);
   }
 
-  try {
-    // Firefox
-    if (browser.sidebarAction) {
+  // Firefox sidebar
+  if (typeof browser.sidebarAction !== 'undefined' && browser.sidebarAction?.open) {
+    try {
       await browser.sidebarAction.open();
+    } catch (e) {
+      console.log('sidebarAction.open failed', e);
     }
-  } catch (e) {
-    // ignore
   }
 });
 
-// Message handling between sidepanel, content scripts and background
 browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
   handleMessage(message, sender).then(sendResponse).catch(err => {
     sendResponse({ error: err.message });
   });
-  return true; // async
+  return true;
 });
 
 async function handleMessage(message, sender) {
@@ -70,7 +68,7 @@ async function handleMessage(message, sender) {
           const el = document.querySelector(sel);
           if (el) {
             el.click();
-            return { success: true, text: el.innerText?.slice(0, 100) };
+            return { success: true, text: (el.innerText || '').slice(0, 100) };
           }
           return { success: false, error: 'Element not found' };
         },
@@ -121,7 +119,11 @@ async function handleMessage(message, sender) {
                 name: el.name || null,
                 type: el.type || null,
                 href: el.href || null,
-                selector: el.id ? `#${el.id}` : (el.className ? `${el.tagName.toLowerCase()}.${el.className.toString().split(' ')[0]}` : el.tagName.toLowerCase())
+                selector: el.id
+                  ? `#${el.id}`
+                  : (el.className
+                    ? `${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]}`
+                    : el.tagName.toLowerCase())
               });
             }
           });
@@ -143,11 +145,9 @@ async function handleMessage(message, sender) {
 function extractPageContent() {
   const clone = document.body.cloneNode(true);
   clone.querySelectorAll('script, style, noscript, iframe, svg').forEach(el => el.remove());
-
   const main = clone.querySelector('main, article, [role="main"]') || clone;
   let text = main.innerText || main.textContent || '';
   text = text.replace(/\s+/g, ' ').trim().slice(0, 12000);
-
   return { text, title: document.title };
 }
 
